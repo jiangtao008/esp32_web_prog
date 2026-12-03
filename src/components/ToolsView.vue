@@ -3,22 +3,24 @@ import { computed, ref } from 'vue'
 import BackupTool from './BackupTool.vue'
 import PartitionTool from './PartitionTool.vue'
 import StackDecoder from './StackDecoder.vue'
+import { pick } from '../lib/i18n'
 
 const props = defineProps({
   connected: Boolean,
-  lang: { type: String, default: 'pt' },
+  lang: { type: String, default: 'zh' },
   chip: { type: String, default: 'ESP32' },
   run: { type: Function, required: true },
   log: { type: Function, required: true },
   logs: { type: Array, default: () => [] }
 })
 
+const tr = (pt, en, zh) => pick(props.lang, pt, en, zh)
+
 const tab = ref('backup')
-const lang = computed(() => props.lang)
 const tabs = computed(() => [
-  { id: 'backup', label: 'Backup / Restore' },
-  { id: 'partitions', label: lang.value === 'pt' ? 'Partições' : 'Partitions' },
-  { id: 'stack', label: lang.value === 'pt' ? 'Stack trace' : 'Stack trace' }
+  { id: 'backup', label: tr('Backup / Restaurar', 'Backup / Restore', '备份 / 恢复') },
+  { id: 'partitions', label: tr('Partições', 'Partitions', '分区表') },
+  { id: 'stack', label: tr('Stack trace', 'Stack trace', '栈回溯') }
 ])
 </script>
 
@@ -40,7 +42,7 @@ const tabs = computed(() => [
     </div>
 
     <p v-if="!connected && tab !== 'stack'" class="form-hint issue tools-offline">
-      {{ lang === 'pt' ? 'Ligue uma placa na página do Programador para usar estas ferramentas.' : 'Connect a board on the Programmer page to use these tools.' }}
+      {{ tr('Ligue uma placa na página do Programador para usar estas ferramentas.', 'Connect a board on the Programmer page to use these tools.', '请先在烧录器页面连接开发板以使用这些工具。') }}
     </p>
 
     <BackupTool v-if="tab === 'backup'" :connected="connected" :lang="lang" :chip="chip" :run="run" :log="log" />

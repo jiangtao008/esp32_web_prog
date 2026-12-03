@@ -1,12 +1,15 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { pick } from '../lib/i18n'
 
 const props = defineProps({
   store: { type: Object, required: true },
   version: { type: Number, default: 0 },
-  lang: { type: String, default: 'pt' }
+  lang: { type: String, default: 'zh' }
 })
 const emit = defineEmits(['clear'])
+
+const tr = (pt, en, zh) => pick(props.lang, pt, en, zh)
 
 const COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171']
 
@@ -102,9 +105,11 @@ function draw() {
     ctx.fillStyle = textColor
     ctx.font = '12px system-ui, sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(props.lang === 'pt'
-      ? 'Sem dados numéricos. Envie linhas como "25.4" ou "temp:25.4,hum:40".'
-      : 'No numeric data yet. Send lines like "25.4" or "temp:25.4,hum:40".', width / 2, height / 2)
+    ctx.fillText(tr(
+      'Sem dados numéricos. Envie linhas como "25.4" ou "temp:25.4,hum:40".',
+      'No numeric data yet. Send lines like "25.4" or "temp:25.4,hum:40".',
+      '暂无数字数据。请发送类似 "25.4" 或 "temp:25.4,hum:40" 的行。'
+    ), width / 2, height / 2)
     return
   }
   if (min === max) {
@@ -150,7 +155,7 @@ function draw() {
   ctx.fillStyle = textColor
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(`${longest} ${props.lang === 'pt' ? 'amostras' : 'samples'}`, left, height - 4)
+  ctx.fillText(`${longest} ${tr('amostras', 'samples', '个样本')}`, left, height - 4)
 }
 
 function exportCsv() {
@@ -205,14 +210,14 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
         </button>
       </div>
       <div class="plotter-actions">
-        <select v-model.number="windowSize" class="plotter-select" :aria-label="lang === 'pt' ? 'Janela' : 'Window'">
+        <select v-model.number="windowSize" class="plotter-select" :aria-label="tr('Janela', 'Window', '窗口')">
           <option :value="100">100</option>
           <option :value="300">300</option>
           <option :value="1000">1000</option>
         </select>
-        <button type="button" class="tool-btn" :class="{ active: paused }" @click="togglePause">{{ paused ? (lang === 'pt' ? 'Retomar' : 'Resume') : (lang === 'pt' ? 'Pausar' : 'Pause') }}</button>
+        <button type="button" class="tool-btn" :class="{ active: paused }" @click="togglePause">{{ paused ? tr('Retomar', 'Resume', '继续') : tr('Pausar', 'Pause', '暂停') }}</button>
         <button type="button" class="tool-btn" :disabled="!names.length" @click="exportCsv">CSV</button>
-        <button type="button" class="tool-btn danger" @click="emit('clear')">{{ lang === 'pt' ? 'Limpar' : 'Clear' }}</button>
+        <button type="button" class="tool-btn danger" @click="emit('clear')">{{ tr('Limpar', 'Clear', '清空') }}</button>
       </div>
     </div>
     <div ref="wrapRef" class="plotter-canvas-wrap">
